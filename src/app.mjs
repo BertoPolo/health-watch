@@ -1,5 +1,6 @@
 import { analyse, POLICY } from '../lib/analysis.mjs';
 import { scenarioOptions, buildScenario } from '../lib/scenarios.mjs';
+import { prepareAiEvidence } from '../lib/ai-contract.mjs';
 const el = id => document.getElementById(id);
 const now = new Date();
 const select = el('scenario');
@@ -42,7 +43,7 @@ function render(){
  setText('waso-val',allowed?Math.round(last.wasoMinutes)+' min':'—');
  setText('last-sync',ageText(result.syncAgeHours));setText('valid-nights',result.validCount+'/'+result.nights.length);
  setText('baseline',result.baselineMinutes===null?'No disponible':Math.round(result.baselineMinutes)+' min');
- renderCheck;renderBars(result);renderAudit(result);
+ renderBars(result);renderAudit(result);renderAiPreview(data);
 }
 select.addEventListener('change',render);
 document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{const name=tab.dataset.tab;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===tab));document.querySelectorAll('.phone-view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));}));
@@ -51,3 +52,25 @@ let notes=loadNotes();
 function showNotes(){const node=el('journal-entries');node.replaceChildren();for(const item of notes.slice().reverse()){const card=document.createElement('div');card.className='entry';const small=document.createElement('small');small.textContent=new Date(item.createdAt).toLocaleString('es-ES');const body=document.createElement('div');body.textContent=item.text;card.append(small,body);node.append(card)}}
 el('journal-form').addEventListener('submit',evt=>{evt.preventDefault();const text=el('journal-note').value.trim();if(!text)return;const updated=[...notes,{text:text.slice(0,500),createdAt:new Date().toISOString()}].slice(-20);try{localStorage.setItem(diaryKey,JSON.stringify(updated));notes=updated;el('journal-note').value='';setText('journal-status','Nota guardada únicamente en este navegador.');showNotes()}catch{setText('journal-status','Error: no se ha podido guardar la nota.');}});
 render();showNotes();
+
+function renderAiPreview(data) {
+  const snapshot=prepareAiEvidence(data,now);
+  setText('ai-verdict-status',snapshot.allowed?'Apto para preparar':'Análisis bloqueado');
+  setText('ai-verdict',snapshot.allowed
+    ? 'El motor considera suficiente este escenario. Esto NO valida el reloj ni autoriza envío alguno.'
+    : 'No se utilizaría IA para interpretar esta medición: '+(snapshot.reason||'Datos insuficientes.'));
+  setText('ai-preview',snapshot.allowed
+    ? JSON.stringify(snapshot.evidence,null,2)
+    : 'No se prepara ninguna solicitud externa con estos datos.');
+}
+async function loadAiStatus() {
+  try {
+    const response=await fetch('/api/insights',{headers:{Accept:'application/json'},cache:'no-store'});
+    if(!response.ok)throw Error('Ruta no disponible');
+    const status=await response.json();
+    setText('ai-mode',status.available?'Servidor preparado · sin datos reales':'IA desactivada');
+  } catch {
+    setText('ai-mode','No configurada en local');
+  }
+}
+loadAiStatus();

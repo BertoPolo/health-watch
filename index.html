@@ -15,15 +15,25 @@
 <div class="phone-header"><span class="p-logo">◉ Pulso</span><span class="watch-status">● DEMO</span></div>
 <div class="phone-greeting"><span id="phone-date"></span><h2>Tu salud,<br>con contexto.</h2><p>No detectamos problemas donde faltan mediciones.</p></div>
 <div class="fake-warning">DATOS SINTÉTICOS · NO SON MEDICIONES REALES</div>
-<nav class="phone-tabs" aria-label="Secciones"><button class="tab active" data-tab="summary">Resumen</button><button class="tab" data-tab="sleep">Sueño</button><button class="tab" data-tab="journal">Diario</button></nav>
+<nav class="phone-tabs" aria-label="Secciones"><button class="tab active" data-tab="summary">Resumen</button><button class="tab" data-tab="sleep">Sueño</button><button class="tab" data-tab="ai">IA</button><button class="tab" data-tab="journal">Diario</button></nav>
 <section class="phone-view active" id="view-summary">
 <div class="metrics"><div class="metric"><span>Sueño registrado</span><strong id="sleep-val">—</strong><small>última noche apta</small></div><div class="metric"><span>WASO</span><strong id="waso-val">—</strong><small>minutos despierto</small></div></div>
 <article class="insight" id="insight-card"><span class="insight-label" id="insight-grade">CALIDAD PRIMERO</span><h3 id="insight-title"></h3><p id="insight-detail"></p><div class="advice"><span>RECOMENDACIÓN</span><p id="insight-advice"></p></div></article>
 <div class="mini-heading"><h3>Origen y vigencia</h3><span>Verificable</span></div><div class="data-box"><div><span>Fuente</span><strong>Simulador</strong></div><div><span>Última sincronización simulada</span><strong id="last-sync"></strong></div><div><span>Noches válidas</span><strong id="valid-nights"></strong></div></div>
 </section>
 <section class="phone-view" id="view-sleep"><div class="mini-heading"><h3>Últimas noches</h3><span>WASO / min</span></div><div id="bars" class="bars" aria-label="Barras de WASO por noche"></div><p class="chart-note">Las barras grises representan mediciones excluidas del análisis. No se infiere que una noche haya sido buena ni mala cuando faltan datos.</p><div class="data-box"><div><span>Referencia calculada</span><strong id="baseline"></strong></div><div><span>Filtro mínimo</span><strong>80 % cobertura*</strong></div></div><p class="small">*Cobertura de prueba. En la conexión real debe verificarse que el reloj proporciona esta señal.</p></section>
+<section class="phone-view" id="view-ai">
+<div class="mini-heading"><h3>Análisis con IA</h3><span id="ai-mode">Sin activar</span></div>
+<p class="chart-note">Las reglas comprueban primero la calidad de las mediciones. La IA solo explicará tendencias fiables y propondrá acciones prudentes, cuando exista conexión real y la autorices.</p>
+<div class="ai-safe-panel"><strong>🔒 Privacidad desde el diseño</strong><p>No se envían automáticamente datos, notas del diario ni información personal. La pantalla muestra únicamente qué resumen mínimo podríamos compartir en una consulta voluntaria.</p></div>
+<div class="mini-heading"><h3>¿Pasaría el filtro?</h3><span id="ai-verdict-status">Verificando</span></div>
+<p id="ai-verdict" class="chart-note" role="status"></p>
+<details class="ai-details"><summary>Ver datos que se compartirían</summary><pre id="ai-preview" class="ai-preview"></pre></details>
+<button id="ai-ask" class="primary-btn" type="button" disabled>Consultar IA · requiere datos reales</button>
+<p class="chart-note">Función preparada, pero no activada ni conectada al reloj. Cualquier consulta externa necesitará autorización y un presupuesto previamente configurado.</p>
+</section>
 <section class="phone-view" id="view-journal"><h3>Diario de sueño</h3><p class="chart-note">Tu percepción complementa los sensores; las notas quedan solo en este navegador.</p><form id="journal-form"><label for="journal-note">¿Qué ocurrió anoche?</label><textarea id="journal-note" rows="4" maxlength="500" placeholder="Despertares recordados, café, estrés, sensaciones…"></textarea><button class="primary-btn" type="submit">Guardar nota local</button></form><p id="journal-status" role="status"></p><div id="journal-entries"></div></section>
-</div><div class="phone-footer">Pulso <span>·</span> Laboratorio de análisis <span>·</span> v0.2</div></div>
+</div><div class="phone-footer">Pulso <span>·</span> Laboratorio de análisis <span>·</span> v0.3</div></div>
 </section>
 <aside class="audit-panel"><div class="lab-label">03 / DIAGNÓSTICO</div><h2>Por qué se muestra ese resultado</h2><div id="audit" class="audit-items" aria-live="polite"></div><div class="rule"></div><div class="info-plain"><strong>Próximo objetivo</strong><p>Conectar el reloj directamente mediante Bluetooth desde una aplicación nativa para iOS. Aún no implementado.</p><a href="https://github.com/BertoPolo/health-watch">Código en GitHub ↗</a></div></aside>
 </div></main><footer class="site-footer">Proyecto experimental sin diagnósticos médicos. <span>No es Zepp ni está afiliado a Amazfit.</span></footer></div><script type="module" src="./src/app.mjs"></script></body></html>
