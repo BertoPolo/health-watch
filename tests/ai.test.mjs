@@ -37,3 +37,14 @@ test('POST no admite cargos cuando falta configuración',async()=>{
  const answer=await POST(new Request('https://example.test/api/insights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:'simulation',report:buildScenario('pattern',now)})}));
  assert.equal(answer.status,503);
 });
+test('las variables del entorno no activan proveedores en esta versión', async t=>{
+  const env={...process.env,HEALTH_WATCH_AI_ENABLED:'1',HEALTH_WATCH_AI_BUDGET_CONFIRMED:'1',
+    HEALTH_WATCH_AI_ACCESS_TOKEN:'x'.repeat(32),AI_GATEWAY_MODEL:'demo',AI_GATEWAY_API_KEY:'demo'};
+  const previous=process.env;
+  t.after(()=>{process.env=previous;});
+  process.env=env;
+  const outbound=t.mock.method(globalThis,'fetch',()=>{throw Error('No se permiten solicitudes');});
+  assert.equal((await GET().json()).available,false);
+  assert.equal((await POST(new Request('https://example.test',{method:'POST'}))).status,503);
+  assert.equal(outbound.mock.callCount(),0);
+});

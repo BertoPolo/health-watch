@@ -7,3 +7,11 @@ node_modules/
 *.mobileprovision
 private-health-data/
 *.health-export.json
+
+__pycache__/
+*.pyc
+*.xcuserstate
+*.xcarchive/
+*.p8
+*.cer
+*.mobileconfig

@@ -8,3 +8,27 @@
 .ai-preview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:210px;overflow:auto;font-size:10px;color:#45574d;line-height:1.5;margin:12px 0 0}
 .primary-btn:disabled{background:#a6b8ae;cursor:not-allowed}
 .phone-tabs .tab{font-size:11px}
+
+.phone-tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+.phone-tabs .tab{font-size:13px;min-height:44px}
+.phone-view select{width:100%;font-size:16px;margin:9px 0 16px}
+.phone-view label,.phone-view p,.data-box>div,.data-box strong{font-size:13px;line-height:1.55}
+.data-box{margin:10px 0}
+#daily{white-space:pre-line}
+.secondary{background:none;border:1px solid #accdbf;color:#285d4f;border-radius:10px;width:100%;padding:12px;margin:10px 0}
+.history-line>div{display:flex;justify-content:space-between;font-size:14px;padding:12px 0;border-bottom:1px solid #dfebe5}
+.entry{overflow-wrap:anywhere}
+@media(max-width:750px){
+  .heading,.simulator-caption,.phone-top,.phone-header,.lab-panel>h2,.lab-panel>.lab-label,.lab-panel>p,.lab-panel>.rule,.lab-panel>h3,.lab-panel>.checks,.brand small{display:none}
+  .site-header{height:56px}
+  .lab-panel,.simulator-stage,.phone,.phone-content{padding:0;border:none;box-shadow:none;background:transparent;overflow:visible;border-radius:0}
+  .phone{width:100%;max-height:none;min-height:0}
+  .phone-greeting{margin:5px 0 12px}
+  .phone-greeting h2{font-size:26px;margin:4px 0}
+  .phone-greeting p{margin:0}
+  .phone-view textarea,#scenario{font-size:16px}
+  .scenario-info{padding:8px 12px;margin:6px 0}
+  .phone-tabs{position:sticky;top:0;z-index:2}
+  .phone-tabs .tab{color:#40554c}
+  .phone-tabs .tab.active{background:#193e37;color:white}
+}

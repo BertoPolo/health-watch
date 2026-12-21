@@ -1,7 +1,10 @@
 import { timingSafeEqual } from 'node:crypto';
 import { prepareAiEvidence, AI_SYSTEM_INSTRUCTIONS } from '../lib/ai-contract.mjs';
 
+// La versión de simulación no puede activar proveedores mediante variables de entorno.
+const REMOTE_APPROVED = false;
 const configured = () => (
+  REMOTE_APPROVED &&
   process.env.HEALTH_WATCH_AI_ENABLED === '1' &&
   process.env.HEALTH_WATCH_AI_BUDGET_CONFIRMED === '1' &&
   typeof process.env.HEALTH_WATCH_AI_ACCESS_TOKEN === 'string' &&
