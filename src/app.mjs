@@ -2,10 +2,11 @@ import { analyse, POLICY } from '../lib/analysis.mjs';
 import { scenarioOptions, buildScenario } from '../lib/scenarios.mjs';
 import { prepareAiEvidence } from '../lib/ai-contract.mjs';
 const el = id => document.getElementById(id);
-const now = new Date();
+import {daily, reading, definitions, answer, questions} from '../lib/daily.mjs';
+let now = new Date();
 const select = el('scenario');
 for (const option of scenarioOptions) { const node = document.createElement('option'); node.value = option.id; node.textContent = option.label; select.append(node); }
-select.value = 'no-watch';
+select.value = 'stable';
 const diaryKey = 'health-watch-demo-journal-v1';
 function setText(id, text) { el(id).textContent = String(text); }
 function ageText(n) { return n === null ? 'No disponible' : (n < 1 ? Math.round(n*60)+' minutos' : Math.round(n)+' horas')+' atrás'; }
@@ -13,9 +14,9 @@ function renderCheck(parent, ok, text) { const d = document.createElement('div')
 function renderAudit(result) {
   const checks = el('quality-checks');checks.replaceChildren();
   renderCheck(checks,result.syncAgeHours!==null && result.syncAgeHours<=POLICY.maxSyncAgeHours,'Sincronización reciente (máximo 24 h)');
-  renderCheck(checks,!!result.last && result.last.wearCoverage>=POLICY.minCoverage,'Cobertura de uso conocida ≥ 80 %');
+  renderCheck(checks,result.last?.worn===true && result.last.wearCoverage>=POLICY.minCoverage,'Cobertura de uso conocida ≥ 80 %');
   renderCheck(checks,!!result.last && result.last.valid,'Duración, WASO y coherencia del registro');
-  renderCheck(checks,result.validCount>=4,'Historial de comparación disponible');
+  renderCheck(checks,result.baselineMinutes!==null,'Historial de comparación disponible');
   const audit=el('audit');audit.replaceChildren();
   const steps=[
     ['Fuente','Simulador, nunca un reloj real',true],
@@ -32,7 +33,25 @@ function renderBars(result){
  for(const night of nights){const column=document.createElement('div');column.className='bar-col'+(night.valid?'':' invalid');const bar=document.createElement('div');bar.className='bar';const minutes=typeof night.wasoMinutes==='number' && Number.isFinite(night.wasoMinutes)?night.wasoMinutes:0;bar.style.height=Math.max(3,Math.min(100,minutes/90*100))+'%';bar.title=night.date+': '+(night.valid?night.wasoMinutes+' min':'registro excluido');const val=document.createElement('span');val.className='value';val.textContent=night.valid?Math.round(minutes):'—';const tick=document.createElement('small');tick.textContent=night.date.slice(-2);column.append(bar,val,tick);root.append(column);}
 }
 function render(){
- const choice=select.value, data=buildScenario(choice,now), result=analyse(data,now);
+ now=new Date();
+ const choice=select.value, data=buildScenario(choice,now);
+ const key='pulso:excluded:'+choice+':'+data.nights.map(n=>n.date).sort().at(-1);
+ let excluded=false;
+ try { excluded=localStorage.getItem(key)==='1'; } catch {}
+ const latest=analyse(data,now).last;
+ for(const n of data.nights) if(n.date===latest?.date) n.excluded=excluded;
+ const result=analyse(data,now);
+ const toggle=el('exclude');
+ toggle.hidden=!latest?.valid;
+ toggle.textContent=excluded?'Volver a incluir el descanso':'Marcar registro erróneo y excluir';
+ toggle.onclick=()=>{
+   try {
+     if(excluded) localStorage.removeItem(key); else localStorage.setItem(key,'1');
+   } catch { setText('feedback','No se pudo guardar la exclusión.');return; }
+   render();
+ };
+ setText('feedback',excluded?'Excluido de la simulación en este navegador.':'');
+ renderDaily(result,data);
  const option=scenarioOptions.find(x=>x.id===choice);
  setText('scenario-description',option.description);setText('phone-date',new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'long',year:'numeric'}).format(now));
  setText('insight-title',result.title);setText('insight-detail',result.detail);setText('insight-advice',result.recommendation);
@@ -51,26 +70,75 @@ function loadNotes(){try{const obj=JSON.parse(localStorage.getItem(diaryKey)||'[
 let notes=loadNotes();
 function showNotes(){const node=el('journal-entries');node.replaceChildren();for(const item of notes.slice().reverse()){const card=document.createElement('div');card.className='entry';const small=document.createElement('small');small.textContent=new Date(item.createdAt).toLocaleString('es-ES');const body=document.createElement('div');body.textContent=item.text;card.append(small,body);node.append(card)}}
 el('journal-form').addEventListener('submit',evt=>{evt.preventDefault();const text=el('journal-note').value.trim();if(!text)return;const updated=[...notes,{text:text.slice(0,500),createdAt:new Date().toISOString()}].slice(-20);try{localStorage.setItem(diaryKey,JSON.stringify(updated));notes=updated;el('journal-note').value='';setText('journal-status','Nota guardada únicamente en este navegador.');showNotes()}catch{setText('journal-status','Error: no se ha podido guardar la nota.');}});
-render();showNotes();
+
 
 function renderAiPreview(data) {
   const snapshot=prepareAiEvidence(data,now);
+  el('copy').disabled=!snapshot.allowed;setText('copied','');
   setText('ai-verdict-status',snapshot.allowed?'Apto para preparar':'Análisis bloqueado');
   setText('ai-verdict',snapshot.allowed
     ? 'El motor considera suficiente este escenario. Esto NO valida el reloj ni autoriza envío alguno.'
     : 'No se utilizaría IA para interpretar esta medición: '+(snapshot.reason||'Datos insuficientes.'));
   setText('ai-preview',snapshot.allowed
-    ? JSON.stringify(snapshot.evidence,null,2)
+    ? 'SIMULACIÓN · No son datos personales. Explica sin diagnosticar.\n'+JSON.stringify(snapshot.evidence,null,2)
     : 'No se prepara ninguna solicitud externa con estos datos.');
 }
-async function loadAiStatus() {
-  try {
-    const response=await fetch('/api/insights',{headers:{Accept:'application/json'},cache:'no-store'});
-    if(!response.ok)throw Error('Ruta no disponible');
-    const status=await response.json();
-    setText('ai-mode',status.available?'Servidor preparado · sin datos reales':'IA desactivada');
-  } catch {
-    setText('ai-mode','No configurada en local');
-  }
+function row(root,label,value){
+  const line=document.createElement('div');
+  const name=document.createElement('span'), v=document.createElement('strong');
+  name.textContent=label;v.textContent=value;
+  line.append(name,v);root.append(line);
 }
-loadAiStatus();
+const options={wasoMinutes:['WASO','min'],sleepMinutes:['Sueño','min'],...definitions};
+for(const [id,[label]] of Object.entries(options)) el('metric').add(new Option(label,id));
+questions.forEach((q,i)=>el('question').add(new Option(q,i)));
+
+function renderDaily(result,data){
+  const report=daily(result), n=result.last;
+  const episode=el('episode');
+  episode.replaceChildren();
+  if(report.usable){
+    row(episode,n.date,n.start.slice(11,16)+' – '+n.end.slice(11,16));
+    row(episode,'Despertares',n.awakenings);
+    row(episode,'Ligero · profundo · REM',[n.stages.light,n.stages.deep,n.stages.rem].join(' · ')+' min');
+    for(const nap of data.naps) row(episode,'Siesta separada · '+nap.date,nap.sleepMinutes+' min');
+  } else row(episode,'Sin evaluar',result.reasons[0]);
+  const sensors=el('sensors');
+  sensors.replaceChildren();
+  for(const m of Object.values(report.metrics)){
+    const card=document.createElement('div');card.className='data-box';
+    row(card,m.label,m.value===null?'Sin dato fiable':m.value+' '+m.unit);
+    row(card,'Mediana · '+m.count+' registros',m.baseline===null?'—':m.baseline+' '+m.unit);
+    if(m.trend) row(card,'Tres descansos',m.trend);
+    sensors.append(card);
+  }
+  const {pulse,steps}=report.metrics;
+  const summary=[pulse,steps].map(m=>m.label+' · '+(m.value===null?'sin dato fiable':m.value+' '+m.unit));
+  setText('daily',report.usable?[...summary,...report.changes].join('\n'):'No se interpretan los sensores de este descanso. '+result.reasons[0]);
+  const ask=()=>setText('answer',answer(Number(el('question').value),result,report));
+  el('question').onchange=ask;ask();
+  function history(){
+    const root=el('history'),key=el('metric').value;
+    root.replaceChildren();
+    if(!result.nights.length) root.textContent='Sin registros';
+    for(const night of result.nights.slice().reverse()){
+      const v=key in definitions?reading(night,key):night[key];
+      const line=document.createElement('div');
+      line.className='history-line';
+      row(line,night.date,!night.valid?'Excluido':v===null?'Sin dato':v+' '+options[key][1]);
+      root.append(line);
+    }
+  }
+  el('metric').onchange=history;history();
+}
+el('copy').onclick=async()=>{
+  render();
+  if(el('copy').disabled) return;
+  try {
+    await navigator.clipboard.writeText(el('ai-preview').textContent);
+    setText('copied','Copiado. No se ha enviado nada.');
+  } catch { setText('copied','Abre el resumen y selecciona el texto para copiarlo manualmente.'); }
+};
+render();showNotes();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>setText('feedback','Sin caché para uso sin conexión.'));
