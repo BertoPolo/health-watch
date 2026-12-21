@@ -27,3 +27,7 @@ Puedes compartir conmigo el texto de errores y los nombres de servicios y caract
 La inspección GATT no supone que el protocolo cifrado esté resuelto. El siguiente paso será determinar qué intercambio requiere la autenticación Zepp OS.
 
 Referencias: https://bleak.readthedocs.io/en/latest/api/scanner.html y https://bleak.readthedocs.io/en/latest/api/client.html
+
+## Lectura opcional de modelo y batería
+
+Con el reloj propio identificado físicamente, ejecuta `py tools/scan_watch.py --standard` en lugar de `--inspect`. Confirma solo si aceptas una posible interrupción temporal de Zepp. Cancela cualquier petición de emparejamiento. La utilidad lee exclusivamente el modelo y la batería estándar si están anunciados como legibles. No escribe características. Una respuesta vacía no excluye que exista otro protocolo. No compartas la lista de dispositivos cercanos. Basta con el código de modelo.

@@ -1,41 +1,26 @@
-# health-watch / Pulso
+# Pulso · Health Watch 0.4
 
-Proyecto experimental para sustituir progresivamente Zepp en un Amazfit Active 2 Round usado con iPhone 11.
+[Simulador](https://health-watch-rho.vercel.app/) de análisis local. Todos los registros son ficticios. El reloj personal sigue sin identificar. Mantén Zepp instalado y vinculado.
 
-## Estado (17 diciembre de 2026)
-- **Disponible:** simulador web con métricas sintéticas, escenarios de fallo, diagnóstico de calidad de datos, análisis WASO experimental, diario local y vista previa del análisis apto para IA.
-- **Pendiente:** acceso BLE directo, sincronización real, emparejamiento, notificaciones del reloj, instalación nativa iOS y validación de los algoritmos con datos reales.
-- **Importante:** **nada de lo que muestra el simulador procede de tu reloj**; no son consejos clínicos ni diagnósticos.
+## Probar en Windows
 
-## Cómo ejecutar en Windows
-Con Node.js instalado, dentro del repositorio:
+Con Python 3.11 o posterior desde la raíz del proyecto, ejecuta `py -m http.server 4182 --bind 127.0.0.1` y abre http://127.0.0.1:4182/ en Chrome o Edge. No hacen falta cuenta, claves, Apple Salud ni dispositivos. En móvil usa el enlace HTTPS. Tras la primera carga completa se guardan los archivos de la aplicación para recargarla sin red, sujeto a la política de almacenamiento del navegador.
 
-```bash
-npx --yes serve . -l 4173
-```
+- Selecciona «Fecha duplicada» y comprueba que no hay interpretación. Cambia a «WASO alto tres noches» y prueba a excluir el último descanso y volver a incluirlo.
+- En «Tres meses de historial», abre Histórico, elige 30 días y revisa el número de registros. En Asistente compara actividad previa y minutos de vigilia tras conciliar el sueño (WASO).
+- El asistente local ofrece seis preguntas cerradas. Copiar el resumen es voluntario. La aplicación no lo envía a nadie. El diario de prueba conserva hasta 20 notas **sin cifrar** en el navegador. No introduzcas datos clínicos ni identificadores.
+- La sonda nativa y la utilidad Windows están separadas del simulador. No hay sincronización de salud ni avisos reales.
 
-Abre http://localhost:4173 en Chrome o Edge y cambia los escenarios desde el selector. En DevTools (F12 → Ctrl+Shift+M), usa una pantalla de 390 × 844 para simular un iPhone 11. También puedes abrir `index.html` mediante un servidor estático de VS Code («Live Server»). No hace falta tener un Mac ni conectar el reloj.
+## Pruebas
 
-Para comprobar el motor:
-```bash
-node --test tests/analysis.test.mjs
-```
+Con Node.js 22 o 24 ejecuta `node --test`. Con Python ejecuta `py -m unittest discover -s tests`. Para la prueba opcional de navegador instala Playwright para Python en un entorno virtual con `py -m pip install playwright==1.55.0`, deja Chrome en la ruta de ejecutables y el servidor local activo y ejecuta `py tests/browser.py`. La integración continua usa un navegador de Linux. Los pasos de compilación con el SDK del simulador de iOS se encuentran en [.github/workflows/tests.yml](.github/workflows/tests.yml).
 
-## Arquitectura
-- `lib/analysis.mjs`: análisis puro e independiente de la interfaz o del origen de datos; comprueba frescura, cobertura, validez y referencias.
-- `lib/scenarios.mjs`: escenarios sintéticos reproducibles para el simulador.
-- `src/app.mjs`: interfaz y diario local.
-- `docs/DIRECT-BLE.md`: hoja de ruta para sustituir Zepp por Bluetooth nativo iOS.
-- `tests/analysis.test.mjs`: pruebas de regresión para alertas WASO y falta de datos.
+## Documentación
 
-La lectura real del reloj deberá implementarse como adaptador que produzca el modelo de datos definido.
-- `lib/ai-contract.mjs`: contrato mínimo para preparar evidencia sin información privada.
-- `api/insights.mjs`: función Vercel opcional, con control de activación, presupuesto y autenticación.
-- `docs/AI-INTEGRATION.md`: configuración y limitaciones para activarla. No se necesita Apple Salud para el motor analítico.
+- [Arquitectura, decisiones y límites](docs/ARCHITECTURE.md)
+- [Cambios, pruebas y prioridades](docs/ROADMAP.md)
+- [Comunicación directa, iOS y alarmas](docs/DIRECT-BLE.md)
+- [Prueba opcional desde Windows](docs/BLUETOOTH-WINDOWS.md)
+- [Asistente y privacidad](docs/AI-INTEGRATION.md)
 
-## Seguridad y privacidad
-El simulador no utiliza cuentas, analytics ni librerías externas. Tiene una función backend opcional que está desactivada por defecto. El diario usa `localStorage`: **no es almacenamiento cifrado**, no lo utilices para información clínica sensible. La página se distribuye públicamente; los datos sintéticos del repositorio no contienen información personal.
-
-Nunca subas a GitHub tokens Huami, exportaciones privadas de salud, certificados de firma o credenciales Apple. No desvincules el Amazfit de Zepp mientras investigamos la autenticación.
-
-**Limitaciones:** los umbrales de WASO y calidad son heurísticas de demostración, no están validados clínicamente. Un reloj no puede confirmar por sí solo el sueño ni distinguir siempre ausencia de uso de fallos de sincronización.
+No publiques datos de salud, identificadores Bluetooth, claves ni archivos de firma. Mantén cualquier exportación privada fuera del repositorio y de la carpeta servida por HTTP.
