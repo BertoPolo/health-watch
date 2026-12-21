@@ -16,6 +16,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Verificar casos de datos faltantes y WASO
         run: node --test tests/*.test.mjs
+      - run: python3 -m unittest discover -s tests
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 6
@@ -38,7 +39,10 @@ jobs:
           persist-credentials: false
       - name: Compilar prototipo sin firma para el simulador iOS
         run: |
+          mkdir -p "$RUNNER_TEMP/Pulso.app"
+          plutil -lint ios/Info.plist
+          cp ios/Info.plist "$RUNNER_TEMP/Pulso.app/"
           xcrun --sdk iphonesimulator swiftc -parse-as-library -swift-version 5 \
             -target arm64-apple-ios16.0-simulator -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
-            ios/Pulso.swift -o "$RUNNER_TEMP/Pulso"
-          file "$RUNNER_TEMP/Pulso"
+            ios/Pulso.swift -o "$RUNNER_TEMP/Pulso.app/Pulso"
+          file "$RUNNER_TEMP/Pulso.app/Pulso"

@@ -8,11 +8,13 @@ final class Probe: NSObject, ObservableObject, CBCentralManagerDelegate, CBPerip
     @Published var results: [String] = []
     private var central: CBCentralManager?
     private var device: CBPeripheral?
+    private var requested = false
     private var timer: Timer?
     private let fields = ["180A": "2A24", "180F": "2A19"]
 
     func scan() {
         stop()
+        requested = true
         found = []
         results = []
         if central == nil {
@@ -30,6 +32,7 @@ final class Probe: NSObject, ObservableObject, CBCentralManagerDelegate, CBPerip
     }
 
     func stop() {
+        requested = false
         timer?.invalidate()
         if central?.state == .poweredOn {
             central?.stopScan()
@@ -40,12 +43,13 @@ final class Probe: NSObject, ObservableObject, CBCentralManagerDelegate, CBPerip
     }
 
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
+        if central.state == .unknown || central.state == .resetting { return }
         guard central.state == .poweredOn else {
             stop()
             status = "Bluetooth no disponible. Revisa permisos y estado."
             return
         }
-        guard status == "Detenido" else { return }
+        guard requested else { return }
         status = "Buscando durante 12 segundos…"
         central.scanForPeripherals(withServices: nil)
         timeout(12)
@@ -53,7 +57,7 @@ final class Probe: NSObject, ObservableObject, CBCentralManagerDelegate, CBPerip
 
     func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
                         advertisementData: [String: Any], rssi RSSI: NSNumber) {
-        guard status.hasPrefix("Buscando"), peripheral.name != nil,
+        guard requested, peripheral.name != nil,
               !found.contains(where: { $0.identifier == peripheral.identifier }) else { return }
         found.append(peripheral)
     }
