@@ -1,5 +1,5 @@
 // Solo archivos públicos estáticos. No interceptar API, consultas o exportaciones.
-const version='pulso-shell-04';
+const version='pulso-shell-04c';
 const files=['./','./styles.css','./manifest.webmanifest','./assets/favicon.svg',
   './src/app.mjs','./lib/analysis.mjs','./lib/sleep.mjs','./lib/ai-contract.mjs','./lib/scenarios.mjs','./lib/daily.mjs'];
 const urls=files.map(file=>new URL(file,self.registration.scope).href);

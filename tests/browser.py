@@ -1,6 +1,7 @@
+import shutil
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=__import__('shutil').which('google-chrome') or __import__('shutil').which('chromium'),args=['--no-sandbox'])
+ b=pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox'])
  c=b.new_context(viewport={'width':414,'height':896},permissions=['clipboard-write','clipboard-read'])
  p=c.new_page()
  errors=[]; requests=[]
@@ -20,6 +21,14 @@ with sync_playwright() as pw:
  for id in p.locator('#scenario option').evaluate_all('(a)=>a.map(x=>x.value)'):
   p.select_option('#scenario',id)
   print(id,p.inner_text('#insight-title'))
+ p.select_option('#scenario','long')
+ p.click('[data-tab=history]')
+ p.select_option('#window','30')
+ assert p.locator('.history-line').count()==3
+ p.click('[data-tab=ai]')
+ p.select_option('#question','1')
+ assert 'causalidad' in p.inner_text('#answer')
+ p.click('[data-tab=summary]')
  p.select_option('#scenario','pattern')
  p.click('#exclude')
  p.reload()

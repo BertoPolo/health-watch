@@ -2,7 +2,7 @@ import { analyse, POLICY } from '../lib/analysis.mjs';
 import { scenarioOptions, buildScenario } from '../lib/scenarios.mjs';
 import { prepareAiEvidence } from '../lib/ai-contract.mjs';
 const el = id => document.getElementById(id);
-import {daily, reading, definitions, answer, questions} from '../lib/daily.mjs';
+import {periods, daily, reading, definitions, answer, questions} from '../lib/daily.mjs';
 let now = new Date();
 const select = el('scenario');
 for (const option of scenarioOptions) { const node = document.createElement('option'); node.value = option.id; node.textContent = option.label; select.append(node); }
@@ -58,7 +58,7 @@ function render(){
  setText('insight-grade',result.kind==='pattern'?'PATRÓN · REVISIÓN RECOMENDADA':result.grade==='sin-datos'?'NO CONCLUYENTE · NO GENERAR ALERTA':'INFORMACIÓN · SIN ALARMA');
  // Nunca mostrar valores históricos o parciales como si fueran una medición válida de anoche.
  const last=result.last, allowed=last?.valid && !['stale','stale-night','invalid'].includes(result.kind);
- setText('sleep-val',allowed?(last.sleepMinutes/60).toFixed(1).replace('.',',')+' h':'—');
+ setText('sleep-val',allowed?Math.floor(last.sleepMinutes/60)+' h '+last.sleepMinutes%60+' m':'—');
  setText('waso-val',allowed?Math.round(last.wasoMinutes)+' min':'—');
  setText('last-sync',ageText(result.syncAgeHours));setText('valid-nights',result.validCount+'/'+result.nights.length);
  setText('baseline',result.baselineMinutes===null?'No disponible':Math.round(result.baselineMinutes)+' min');
@@ -69,7 +69,7 @@ document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>
 function loadNotes(){try{const obj=JSON.parse(localStorage.getItem(diaryKey)||'[]');return Array.isArray(obj)?obj.filter(x=>x&&typeof x.text==='string'&&typeof x.createdAt==='string').slice(-20):[]}catch{return []}}
 let notes=loadNotes();
 function showNotes(){const node=el('journal-entries');node.replaceChildren();for(const item of notes.slice().reverse()){const card=document.createElement('div');card.className='entry';const small=document.createElement('small');small.textContent=new Date(item.createdAt).toLocaleString('es-ES');const body=document.createElement('div');body.textContent=item.text;card.append(small,body);node.append(card)}}
-el('journal-form').addEventListener('submit',evt=>{evt.preventDefault();const text=el('journal-note').value.trim();if(!text)return;const updated=[...notes,{text:text.slice(0,500),createdAt:new Date().toISOString()}].slice(-20);try{localStorage.setItem(diaryKey,JSON.stringify(updated));notes=updated;el('journal-note').value='';setText('journal-status','Nota guardada únicamente en este navegador.');showNotes()}catch{setText('journal-status','Error: no se ha podido guardar la nota.');}});
+el('journal-form').addEventListener('submit',evt=>{evt.preventDefault();const text=el('journal-note').value.trim();if(!text)return;if(notes.length>=20){setText('journal-status','Diario de prueba lleno. Se conservan las notas anteriores.');return;}const updated=[...notes,{text:text.slice(0,500),createdAt:new Date().toISOString()}].slice(-20);try{localStorage.setItem(diaryKey,JSON.stringify(updated));notes=updated;el('journal-note').value='';setText('journal-status','Nota guardada únicamente en este navegador.');showNotes()}catch{setText('journal-status','Error: no se ha podido guardar la nota.');}});
 
 
 function renderAiPreview(data) {
@@ -77,7 +77,7 @@ function renderAiPreview(data) {
   el('copy').disabled=!snapshot.allowed;setText('copied','');
   setText('ai-verdict-status',snapshot.allowed?'Apto para preparar':'Análisis bloqueado');
   setText('ai-verdict',snapshot.allowed
-    ? 'El motor considera suficiente este escenario. Esto NO valida el reloj ni autoriza envío alguno.'
+    ? 'Resumen disponible para copiar. Sigue siendo una simulación.'
     : 'No se utilizaría IA para interpretar esta medición: '+(snapshot.reason||'Datos insuficientes.'));
   setText('ai-preview',snapshot.allowed
     ? 'SIMULACIÓN · No son datos personales. Explica sin diagnosticar.\n'+JSON.stringify(snapshot.evidence,null,2)
@@ -121,6 +121,16 @@ function renderDaily(result,data){
     const root=el('history'),key=el('metric').value;
     root.replaceChildren();
     if(!result.nights.length) root.textContent='Sin registros';
+    const width=Number(el('window').value);
+    if(width>1){
+      for(const group of periods(result.nights,key,width)){
+        const line=document.createElement('div');
+        line.className='history-line';
+        row(line,group.label+' · '+group.count+' registros',group.median===null?'—':group.median+' '+options[key][1]);
+        root.append(line);
+      }
+      return;
+    }
     for(const night of result.nights.slice().reverse()){
       const v=key in definitions?reading(night,key):night[key];
       const line=document.createElement('div');
@@ -129,7 +139,7 @@ function renderDaily(result,data){
       root.append(line);
     }
   }
-  el('metric').onchange=history;history();
+  el('window').onchange=history;el('metric').onchange=history;history();
 }
 el('copy').onclick=async()=>{
   render();

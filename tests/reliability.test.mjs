@@ -58,3 +58,26 @@ test('calidad por sensor, tendencia y comparación con actividad',()=>{
   assert.ok(Object.values(daily(run('sensor')).metrics).every(m=>m.value===null));
   for(const [id,re] of [['long',/causalidad/],['stable',/Mínimo/]]) assert.match(answer(1,run(id),daily(run(id))),re);
 });
+
+import {periods} from '../lib/daily.mjs';
+test('los bloques no imputan ceros ni comparan horarios incompatibles',()=>{
+  const months=periods(run('long').nights,'wasoMinutes',30);
+  assert.deepEqual(months.map(m=>m.count),[30,30,30]);
+  assert.equal(periods(run('shift').nights,'sleepMinutes',7)[0].median,null);
+  assert.equal(periods(run('sensor').nights,'pulse',7)[0].count,6);
+});
+test('un registro sin horas, con huecos o sin origen no basta',()=>{
+  const r=data('pattern');
+  for(const patch of [{start:undefined,end:undefined},{sleepMinutes:100},{source:''},{complete:null}]){
+    const copy=structuredClone(r);
+    Object.assign(copy.nights.at(-1),patch);
+    assert.equal(analyse(copy,now).kind,'invalid');
+    assert.equal(prepareAiEvidence(copy,now).allowed,false);
+  }
+});
+test('no contar dos veces periodos simultáneos de fechas distintas',()=>{
+  const r=data('pattern');
+  const prev=r.nights.at(-2);
+  Object.assign(prev,{start:'2026-03-28T16:39:00-10:00',end:'2026-03-28T23:59:00-10:00'});
+  assert.equal(analyse(r,now).kind,'invalid');
+});
