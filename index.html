@@ -15,7 +15,16 @@
 <div class="phone-header"><span class="p-logo">◉ Pulso</span><span class="watch-status">● DEMO</span></div>
 <div class="phone-greeting"><span id="phone-date"></span><h2>Informe diario</h2><p>Análisis local · Sin diagnóstico médico</p></div>
 <div class="fake-warning">DATOS SINTÉTICOS · NO SON MEDICIONES REALES</div>
-<nav class="phone-tabs" aria-label="Secciones"><button class="tab active" data-tab="summary">Inicio</button><button class="tab" data-tab="sleep">Sueño</button><button class="tab" data-tab="health">Salud</button><button class="tab" data-tab="history">Histórico</button><button class="tab" data-tab="ai">Asistente</button><button class="tab" data-tab="journal">Diario</button></nav>
+<nav class="phone-tabs" aria-label="Secciones"><button class="tab active" data-tab="summary">Inicio</button><button class="tab" data-tab="sleep">Sueño</button><button class="tab" data-tab="health">Salud</button><button class="tab" data-tab="history">Histórico</button><button class="tab" data-tab="ai">Asistente</button><button class="tab" data-tab="journal">Diario</button><button class="tab reader-tab" data-tab="reader">Leer captura · OCR</button></nav>
+<section class="phone-view" id="view-reader">
+<h3>Leer una captura</h3>
+<p>Extrae datos de una imagen en tu dispositivo. No se sube la foto ni se guarda en el historial. El motor se descarga al usarlo por primera vez.</p>
+<label for="photo">Selecciona una imagen</label>
+<input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+<p id="ocr-status" role="status"></p><div class="data-box" id="readings"></div>
+<button class="secondary" id="forget">Borrar lectura</button>
+<p class="chart-note">Detecta modelo explícito, firmware y versión de ciberseguridad. También admite algunas etiquetas de pulso, oxígeno, WASO y variabilidad con unidades. No interpreta números de serie. Las lecturas quedan fuera del informe.</p>
+</section>
 <section class="phone-view active" id="view-summary">
 <div class="metrics"><div class="metric"><span>Sueño registrado</span><strong id="sleep-val">—</strong><small>último descanso</small></div><div class="metric"><span>WASO</span><strong id="waso-val">—</strong><small>minutos despierto</small></div></div>
 <article class="insight" id="insight-card"><span class="insight-label" id="insight-grade">CALIDAD PRIMERO</span><h3 id="insight-title"></h3><p id="insight-detail"></p><div class="advice"><span>RECOMENDACIÓN</span><p id="insight-advice"></p></div></article>
@@ -23,10 +32,12 @@
 <button class="secondary" id="exclude"></button><p id="feedback" role="status"></p>
 <div class="mini-heading"><h3>Origen y vigencia</h3><span>Verificable</span></div><div class="data-box"><div><span>Fuente</span><strong>Simulador</strong></div><div><span>Última sincronización simulada</span><strong id="last-sync"></strong></div><div><span>Noches válidas</span><strong id="valid-nights"></strong></div></div>
 </section>
-<section class="phone-view" id="view-health"><h3>Salud y actividad</h3><div id="sensors"></div>
+<section class="phone-view" id="view-health"><h3>Salud y actividad</h3><label for="feeling">¿Cómo te sientes en esta simulación?</label>
+<select id="feeling"><option value="">Sin indicar</option><option value="calm">Tranquilo</option><option value="tense">En tensión</option></select>
+<div class="ai-safe-panel"><strong>Tu percepción y el sensor</strong><p id="context"></p></div><div id="sensors"></div>
 <p class="chart-note">Medianas del mismo horario, sin los tres últimos días. Las tendencias son experimentales. El índice de estrés no describe cómo te sientes. La variabilidad se estima a partir de intervalos entre latidos.</p></section>
 <section class="phone-view" id="view-history"><h3>Histórico simulado</h3><label for="metric">Medición</label><select id="metric"></select><label for="window">Agrupar por</label><select id="window"><option value="1">Descanso individual</option><option value="7">Mediana de 7 días</option><option value="30">Mediana de 30 días</option></select><p class="chart-note">Los bloques cuentan desde el último registro. Mínimo de tres descansos de horario similar por bloque. Los días ausentes no cuentan como cero.</p><div id="history"></div></section>
-<section class="phone-view" id="view-sleep"><div id="episode" class="data-box"></div><p class="chart-note">Horario ficticio UTC. WASO son los minutos despierto entre el primer y el último tramo de sueño. Las fases son estimaciones.</p><div class="mini-heading"><h3>Últimas noches</h3><span>WASO / min</span></div><div id="bars" class="bars" aria-label="Barras de WASO por noche"></div><p class="chart-note">Las barras grises representan mediciones excluidas del análisis. No se infiere que una noche haya sido buena ni mala cuando faltan datos.</p><div class="data-box"><div><span>Referencia calculada</span><strong id="baseline"></strong></div><div><span>Filtro mínimo</span><strong>80 % cobertura*</strong></div></div><p class="small">*Cobertura de prueba. En la conexión real debe verificarse que el reloj proporciona esta señal.</p></section>
+<section class="phone-view" id="view-sleep"><div class="ai-safe-panel"><strong>Regularidad del inicio del sueño</strong><p id="routine"></p></div><div id="timeline" class="timeline" role="img"></div><p id="interruptions" class="chart-note"></p><div id="episode" class="data-box"></div><p class="chart-note">Horario ficticio UTC. WASO son los minutos despierto entre el primer y el último tramo de sueño. Las fases son estimaciones.</p><div class="mini-heading"><h3>Últimas noches</h3><span>WASO / min</span></div><div id="bars" class="bars" aria-label="Barras de WASO por noche"></div><p class="chart-note">Las barras grises representan mediciones excluidas del análisis. No se infiere que una noche haya sido buena ni mala cuando faltan datos.</p><div class="data-box"><div><span>Referencia calculada</span><strong id="baseline"></strong></div><div><span>Filtro mínimo</span><strong>80 % cobertura*</strong></div></div><p class="small">*Cobertura de prueba. En la conexión real debe verificarse que el reloj proporciona esta señal.</p></section>
 <section class="phone-view" id="view-ai">
 <h3>Asistente local</h3>
 <label for="question">Pregunta sobre la simulación</label><select id="question"></select>
@@ -38,7 +49,7 @@
 <button id="copy" class="primary-btn">Copiar resumen ficticio</button><p id="copied" role="status"></p>
 </section>
 <section class="phone-view" id="view-journal"><h3>Diario de sueño</h3><p class="chart-note">Tu percepción complementa los sensores; las notas quedan sin cifrar en este navegador. Usa ejemplos ficticios. Máximo de 20 notas de prueba.</p><form id="journal-form"><label for="journal-note">¿Qué ocurrió anoche?</label><textarea id="journal-note" rows="4" maxlength="500" placeholder="Despertares recordados, café, estrés, sensaciones…"></textarea><button class="primary-btn" type="submit">Guardar nota local</button></form><p id="journal-status" role="status"></p><div id="journal-entries"></div></section>
-</div><div class="phone-footer">Pulso <span>·</span> Laboratorio de análisis <span>·</span> v0.4</div></div>
+</div><div class="phone-footer">Pulso <span>·</span> Laboratorio de análisis <span>·</span> v0.5</div></div>
 </section>
 <aside class="audit-panel"><div class="lab-label">03 / DIAGNÓSTICO</div><h2>Por qué se muestra ese resultado</h2><div id="audit" class="audit-items" aria-live="polite"></div><div class="rule"></div><div class="info-plain"><strong>Próximo objetivo</strong><p>Conectar el reloj directamente mediante Bluetooth desde una aplicación nativa para iOS. Aún no implementado.</p><a href="https://github.com/BertoPolo/health-watch">Código en GitHub ↗</a></div></aside>
 </div></main><footer class="site-footer">Proyecto experimental sin diagnósticos médicos. <span>No es Zepp ni está afiliado a Amazfit.</span></footer></div><script type="module" src="./src/app.mjs"></script></body></html>

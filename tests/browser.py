@@ -14,13 +14,24 @@ with sync_playwright() as pw:
  p.wait_for_function('navigator.serviceWorker.controller !== null')
  for w in [320,375,414,1280]:
   p.set_viewport_size(dict(width=w,height=896))
-  for tab in ['sleep','health','history','ai','journal','summary']:
+  for tab in ['sleep','health','history','ai','journal','reader','summary']:
    p.click('[data-tab='+tab+']')
    assert p.evaluate('document.documentElement.scrollWidth')<=w,(w,tab,p.evaluate('document.documentElement.scrollWidth'))
  p.set_viewport_size(dict(width=414,height=896))
  for id in p.locator('#scenario option').evaluate_all('(a)=>a.map(x=>x.value)'):
   p.select_option('#scenario',id)
   print(id,p.inner_text('#insight-title'))
+ p.select_option('#scenario','brief')
+ p.click('[data-tab=sleep]')
+ assert p.locator('#timeline .awake').count()==6
+ p.select_option('#scenario','extended')
+ assert p.locator('#timeline .awake').count()==1
+ p.select_option('#scenario','unknown')
+ assert p.is_hidden('#timeline')
+ p.select_option('#scenario','stress')
+ p.click('[data-tab=health]')
+ p.select_option('#feeling','calm')
+ assert 'tranquilo' in p.inner_text('#context')
  p.select_option('#scenario','long')
  p.click('[data-tab=history]')
  p.select_option('#window','30')

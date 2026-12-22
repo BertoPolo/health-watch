@@ -32,3 +32,16 @@
   .phone-tabs .tab{color:#40554c}
   .phone-tabs .tab.active{background:#193e37;color:white}
 }
+
+.reader-tab{grid-column:1/-1}
+.phone-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#photo{display:block;width:100%;margin:12px 0;font-size:14px}
+#photo::file-selector-button{padding:12px;color:#fff;background:#1d3b36;border:0;border-radius:10px}
+#readings:empty{display:none}
+#view-reader p{color:#40554c}
+#view-reader #ocr-status{font-weight:600}
+.timeline:not([hidden]){display:flex;align-items:end;height:56px;background:#edf2ef;border-radius:8px;overflow:hidden;margin-top:16px}
+.timeline span{flex-basis:0;background:#83b9aa;height:60%}
+.timeline .awake{background:#e58634;height:100%}
+.timeline .rem{background:#7093ae;height:78%}
+.timeline .deep{background:#1b544c;height:36%}

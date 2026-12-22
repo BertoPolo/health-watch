@@ -28,8 +28,11 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/qa"
           source "$RUNNER_TEMP/qa/bin/activate"
           pip install playwright==1.55.0
-          python -m http.server 4182 --bind 127.0.0.1 &
+          npm install --ignore-scripts --no-audit --no-fund
+          node tools/build.mjs
+          python -m http.server 4182 --directory dist --bind 127.0.0.1 &
           python tests/browser.py
+          CHECK_OCR_PHOTOS=1 python tests/reader.py
   ios:
     runs-on: macos-15
     timeout-minutes: 8

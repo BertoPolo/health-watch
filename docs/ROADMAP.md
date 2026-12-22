@@ -17,3 +17,9 @@
 3. Antes de importar historiales reales, crear almacenamiento cifrado con restauración probada. Diseñar un adaptador por sensor, distinguir fallos de conexión de ausencia de uso, gestionar zonas, días partidos y duplicados entre fuentes.
 4. Medir precisión y falsas alertas en series reales, añadir sensaciones estructuradas y validar las comparaciones de actividad. Posponer aprendizaje automático hasta disponer de suficientes datos y una evaluación independiente.
 5. Después, estudiar entrenamientos y rutas, alarmas, notificaciones y ajustes por separado. Sin actualizaciones de firmware ni desvinculación.
+
+## 0.5 · 22 de diciembre de 2026
+
+Lector local aislado, regularidad de horarios con medianoche, desglose de vigilia y percepción de estrés. 21 escenarios. El lector no sustituye al adaptador Bluetooth. Pendientes el contraste con distintas pantallas reales, Safari y el rendimiento en el teléfono. Mantener el requisito de confirmar el modelo explícitamente antes de desarrollar funciones específicas de hardware.
+
+Verificación 0.5 en Chromium local y Node 24. Las 47 pruebas de JavaScript y dos de Python de Bluetooth pasaron. Comprobados los 21 escenarios, recarga sin red, extracción de versiones en una captura real y rechazo de cuatro imágenes públicas ajenas a las mediciones. La verificación con una captura no permite estimar precisión general.

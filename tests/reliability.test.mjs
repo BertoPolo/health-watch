@@ -81,3 +81,27 @@ test('no contar dos veces periodos simultáneos de fechas distintas',()=>{
   Object.assign(prev,{start:'2026-03-28T16:39:00-10:00',end:'2026-03-28T23:59:00-10:00'});
   assert.equal(analyse(r,now).kind,'invalid');
 });
+
+import {routine,stressContext} from '../lib/context.mjs';
+test('la regularidad considera medianoche, ausencias y turnos',()=>{
+  const r=run('stable');
+  r.nights.forEach((n,i)=>n.start=n.date+(i%2?'T23:55:00Z':'T00:05:00Z'));
+  assert.equal(routine(r).minutes,10);
+  r.nights.at(-2).valid=false;
+  assert.equal(routine(r).count,8);
+  assert.equal(routine(r).current,false);
+  assert.equal(routine(run('shift')).last,420);
+  assert.equal(routine(run('unknown')),null);
+});
+test('el sensor no invalida una sensación de calma',()=>{
+  assert.match(stressContext('calm',{value:89}),/tranquilo/);
+  assert.match(stressContext('tense',{value:null}),/Sin lectura/);
+});
+test('el mismo WASO puede reunir despertares distintos',()=>{
+  const a=run('brief').last,b=run('extended').last;
+  assert.deepEqual([a.awakenings,b.awakenings],[6,1]);
+  assert.equal(a.wasoMinutes,36);
+  assert.equal(a.wasoMinutes,b.wasoMinutes);
+  assert.equal(a.sleepMinutes,b.sleepMinutes);
+  assert.equal(daily(run('stress')).metrics.stress.trend,'por encima');
+});
