@@ -32,7 +32,7 @@ jobs:
           node tools/build.mjs
           python -m http.server 4182 --directory dist --bind 127.0.0.1 &
           python tests/browser.py
-          python tests/reader.py
+          CHECK_OCR_PHOTOS=1 python tests/reader.py
   ios:
     runs-on: macos-15
     timeout-minutes: 8

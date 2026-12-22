@@ -1,5 +1,8 @@
 """Prueba integral de OCR local sobre una imagen sintética creada en memoria."""
 import base64
+import hashlib
+import os
+from urllib.request import urlopen
 import shutil
 from playwright.sync_api import sync_playwright
 
@@ -52,8 +55,19 @@ def check(pw):
     print(result)
     assert all(v in result for v in ['64 lpm','25 min','47 ms'])
     assert not scan(page,capture(page,['NUMBER 12345678901234','READ ME']))
+    if os.getenv('CHECK_OCR_PHOTOS')=='1':
+        # Solo fotos públicas de control. El navegador sigue sin red.
+        for name,expected in [
+            ('box.png','1094629c1e2ebbc8a9ae2c9c63e18c1dff0f5f1481146e02f3b11a3d30feb20a'),
+            ('box_in_scene.png','8b0225ff76244a42bd1400c0904f8b7afea7d97b7d8115495e42e98ad347bd51')
+        ]:
+            with urlopen('https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/'+name,timeout=20) as response:
+                photo=response.read(200000)
+            assert hashlib.sha256(photo).hexdigest()==expected
+            assert not scan(page,{'name':name,'mimeType':'image/png','buffer':photo})
+            print(name,'sin falsos positivos')
     assert not errors,errors
-    assert all(method=='GET' and url.startswith('http://127.0.0.1:4182/') for method,url in calls),calls
+    assert all(method=='GET' and url.startswith(('http://127.0.0.1:4182/','blob:http://127.0.0.1:4182/')) for method,url in calls),calls
     assert '2.4.0.1' not in page.evaluate('JSON.stringify(localStorage)')
     browser.close()
 
