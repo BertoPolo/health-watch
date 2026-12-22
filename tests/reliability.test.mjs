@@ -97,3 +97,11 @@ test('el sensor no invalida una sensación de calma',()=>{
   assert.match(stressContext('calm',{value:89}),/tranquilo/);
   assert.match(stressContext('tense',{value:null}),/Sin lectura/);
 });
+test('el mismo WASO puede reunir despertares distintos',()=>{
+  const a=run('brief').last,b=run('extended').last;
+  assert.deepEqual([a.awakenings,b.awakenings],[6,1]);
+  assert.equal(a.wasoMinutes,36);
+  assert.equal(a.wasoMinutes,b.wasoMinutes);
+  assert.equal(a.sleepMinutes,b.sleepMinutes);
+  assert.equal(daily(run('stress')).metrics.stress.trend,'por encima');
+});

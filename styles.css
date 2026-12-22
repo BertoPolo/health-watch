@@ -40,3 +40,8 @@
 #readings:empty{display:none}
 #view-reader p{color:#40554c}
 #view-reader #ocr-status{font-weight:600}
+.timeline:not([hidden]){display:flex;align-items:end;height:56px;background:#edf2ef;border-radius:8px;overflow:hidden;margin-top:16px}
+.timeline span{flex-basis:0;background:#83b9aa;height:60%}
+.timeline .awake{background:#e58634;height:100%}
+.timeline .rem{background:#7093ae;height:78%}
+.timeline .deep{background:#1b544c;height:36%}

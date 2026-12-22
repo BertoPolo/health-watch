@@ -109,7 +109,24 @@ function renderDaily(result,data){
   feeling.onchange();
   const episode=el('episode');
   episode.replaceChildren();
+  const timeline=el('timeline');
+  timeline.replaceChildren();
+  timeline.hidden=!report.usable;
+  setText('interruptions','');
   if(report.usable){
+    const labels={light:'Ligero',deep:'Profundo',rem:'REM',awake:'Vigilia'};
+    for(const [stage,length] of n.chunks){
+      const segment=document.createElement('span');
+      segment.className=stage;
+      segment.style.flexGrow=length;
+      segment.title=labels[stage]+' · '+length+' min';
+      timeline.append(segment);
+    }
+    const pauses=n.chunks.filter(([stage])=>stage==='awake').map(([,length])=>length);
+    const description=pauses.length?
+      'En naranja, '+pauses.length+' '+(pauses.length===1?'interrupción':'interrupciones')+' de '+pauses.join(' + ')+' min. Total de '+n.wasoMinutes+' min de vigilia.':'Sin vigilia interna registrada.';
+    timeline.setAttribute('aria-label',description);
+    setText('interruptions',description);
     row(episode,n.date,n.start.slice(11,16)+' – '+n.end.slice(11,16));
     row(episode,'Despertares',n.awakenings);
     row(episode,'Ligero · profundo · REM',[n.stages.light,n.stages.deep,n.stages.rem].join(' · ')+' min');

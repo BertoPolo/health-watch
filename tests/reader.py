@@ -40,7 +40,7 @@ def check(pw):
     page.wait_for_function('navigator.serviceWorker.controller !== null')
     page.click('[data-tab=reader]')
     page.set_default_timeout(60000)
-    lines=['NUMBER 12345678901234','FIRMWARE VERSION 2.4.0.1','CYBER SECURITY VERSION 1.2.3.4']
+    lines=['NUMBER 12345678901234','FIRMWARE VERSION 2.4.0.1','CYBER SECURITY','VERSION 1.2.3.4']
     result=scan(page,capture(page,lines))
     print(result)
     assert '2.4.0.1' in result and '1.2.3.4' in result and '123456789' not in result

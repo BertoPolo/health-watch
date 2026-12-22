@@ -43,10 +43,10 @@ async function recognize(file){
     });
     await worker.setParameters({tessedit_pageseg_mode:'6'});
     const passes=[];
-    for(const gain of [1,1.65]){
+    for(const gain of [1.65,1.15]){
       for(let i=0;i<p.length;i+=4){
         const y=(p[i]+2*p[i+1]+p[i+2])/4;
-        const v=dark && gain===1?255-y:y;
+        const v=dark && passes.length===0?255-y:y;
         p[i]=p[i+1]=p[i+2]=(v-128)*gain+128;
       }
       ctx.putImageData(frame,0,0);
