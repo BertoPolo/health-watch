@@ -1,3 +1,5 @@
+import './reader.mjs';
+import {routine,stressContext} from '../lib/context.mjs';
 import { analyse, POLICY } from '../lib/analysis.mjs';
 import { scenarioOptions, buildScenario } from '../lib/scenarios.mjs';
 import { prepareAiEvidence } from '../lib/ai-contract.mjs';
@@ -95,6 +97,16 @@ questions.forEach((q,i)=>el('question').add(new Option(q,i)));
 
 function renderDaily(result,data){
   const report=daily(result), n=result.last;
+  const timing=routine(result);
+  setText('routine',timing?
+    'Cambio habitual de '+timing.minutes+' min entre días consecutivos (mediana de '+timing.count+' pares en 14 días). '+
+      (timing.current?'Último cambio de '+timing.last+' min.':'Falta el día anterior.') :
+    'Sin comparación. Se necesitan cinco pares de días consecutivos y un descanso reciente válido.');
+  const feeling=el('feeling');
+  if(feeling.dataset.scenario!==data.id) feeling.value='';
+  feeling.dataset.scenario=data.id;
+  feeling.onchange=()=>setText('context',stressContext(feeling.value,report.metrics.stress));
+  feeling.onchange();
   const episode=el('episode');
   episode.replaceChildren();
   if(report.usable){

@@ -14,7 +14,7 @@ with sync_playwright() as pw:
  p.wait_for_function('navigator.serviceWorker.controller !== null')
  for w in [320,375,414,1280]:
   p.set_viewport_size(dict(width=w,height=896))
-  for tab in ['sleep','health','history','ai','journal','summary']:
+  for tab in ['sleep','health','history','ai','journal','reader','summary']:
    p.click('[data-tab='+tab+']')
    assert p.evaluate('document.documentElement.scrollWidth')<=w,(w,tab,p.evaluate('document.documentElement.scrollWidth'))
  p.set_viewport_size(dict(width=414,height=896))
