@@ -6,11 +6,14 @@ final class Probe: NSObject, ObservableObject, CBCentralManagerDelegate, CBPerip
     @Published var status = "Sin conexión"
     @Published var found: [CBPeripheral] = []
     @Published var results: [String] = []
+    @Published var pulse = "Sin pulso reciente"
+    private var expiry: Timer?
+    private var notification: CBCharacteristic?
     private var central: CBCentralManager?
     private var device: CBPeripheral?
     private var requested = false
     private var timer: Timer?
-    private let fields = ["180A": "2A24", "180F": "2A19"]
+    private let fields = ["180A": "2A24", "180F": "2A19", "180D": "2A37"]
 
     func scan() {
         stop()
@@ -33,6 +36,12 @@ final class Probe: NSObject, ObservableObject, CBCentralManagerDelegate, CBPerip
 
     func stop() {
         requested = false
+        expiry?.invalidate()
+        pulse = "Sin pulso reciente"
+        if let field = notification, field.isNotifying, device?.state == .connected {
+            device?.setNotifyValue(false, for: field)
+        }
+        notification = nil
         timer?.invalidate()
         if central?.state == .poweredOn {
             central?.stopScan()
@@ -68,7 +77,7 @@ final class Probe: NSObject, ObservableObject, CBCentralManagerDelegate, CBPerip
         device = peripheral
         results = []
         status = "Conectando…"
-        timeout(18)
+        timeout(60)
         central?.connect(peripheral)
     }
 
@@ -106,16 +115,39 @@ final class Probe: NSObject, ObservableObject, CBCentralManagerDelegate, CBPerip
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
         guard peripheral === device else { return }
         guard error == nil, let field = service.characteristics?.first(where: {
-            $0.uuid.uuidString == fields[service.uuid.uuidString] && $0.properties.contains(.read)
+            $0.uuid.uuidString == fields[service.uuid.uuidString] && $0.properties.contains(service.uuid.uuidString == "180D" ? .notify : .read)
         }) else {
             results.append("Sin lectura disponible en \(service.uuid)")
             return
         }
-        peripheral.readValue(for: field)
+        if field.uuid.uuidString == "2A37" {
+            notification = field
+            peripheral.setNotifyValue(true, for: field)
+        } else {
+            peripheral.readValue(for: field)
+        }
+    }
+
+    func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor field: CBCharacteristic, error: Error?) {
+        guard peripheral === device, field === notification else { return }
+        status = error == nil && field.isNotifying ? "Escuchando pulso" : "Pulso no disponible"
     }
 
     func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor field: CBCharacteristic, error: Error?) {
         guard peripheral === device else { return }
+        if field.uuid.uuidString == "2A37" {
+            guard field === notification else { return }
+            expiry?.invalidate()
+            guard error == nil, let data = field.value, let sample = Pulse(data) else {
+                pulse = "Sin muestra fiable"
+                return
+            }
+            pulse = String(sample.bpm) + " lpm" + (sample.contact == true ? " · contacto indicado" : " · contacto desconocido")
+            expiry = Timer.scheduledTimer(withTimeInterval: 10, repeats: false) { [weak self] _ in
+                self?.pulse = "Sin pulso reciente"
+            }
+            return
+        }
         guard error == nil, let data = field.value else {
             results.append("Lectura no disponible")
             return
@@ -143,6 +175,7 @@ struct Pulso: App {
                 List {
                     Section("Diagnóstico Bluetooth") {
                         Text(probe.status)
+                        Text(probe.pulse)
                         Button("Buscar dispositivos cercanos") { probe.scan() }
                         Button("Detener y desconectar") { probe.stop() }
                         ForEach(probe.results.indices, id: \.self) { Text(probe.results[$0]) }
@@ -154,13 +187,13 @@ struct Pulso: App {
                     }
                 }
                 .navigationTitle("Pulso · Prueba")
-                .alert("¿Leer modelo y batería?", isPresented: Binding(
+                .alert("¿Leer modelo, batería y pulso?", isPresented: Binding(
                     get: { selected != nil }, set: { if !$0 { selected = nil } }
                 ), presenting: selected) { item in
                     Button("Conectar") { probe.inspect(item) }
                     Button("Cancelar", role: .cancel) {}
                 } message: { _ in
-                    Text("Puede interrumpir Zepp. Cancela si se solicita emparejamiento.")
+                    Text("Se activará la recepción de pulso hasta 60 segundos si está disponible. Puede interrumpir Zepp. Cancela si se solicita emparejamiento.")
                 }
             }
             .onChange(of: phase) { phase in if phase == .background { probe.stop() } }

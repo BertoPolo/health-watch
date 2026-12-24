@@ -43,12 +43,14 @@ jobs:
           persist-credentials: false
       - name: Compilar prototipo sin firma para el simulador iOS
         run: |
+          swiftc ios/Pulse.swift tests/PulseCheck.swift -o "$RUNNER_TEMP/PulseCheck"
+          "$RUNNER_TEMP/PulseCheck"
           mkdir -p "$RUNNER_TEMP/Pulso.app"
           plutil -lint ios/Info.plist
           cp ios/Info.plist "$RUNNER_TEMP/Pulso.app/"
           xcrun --sdk iphonesimulator swiftc -parse-as-library -swift-version 5 \
             -target arm64-apple-ios16.0-simulator -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
-            ios/Pulso.swift -o "$RUNNER_TEMP/Pulso.app/Pulso"
+            ios/Pulso.swift ios/Pulse.swift -o "$RUNNER_TEMP/Pulso.app/Pulso"
           file "$RUNNER_TEMP/Pulso.app/Pulso"
   zepp:
     runs-on: ubuntu-latest
