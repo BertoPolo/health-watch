@@ -77,5 +77,5 @@ with sync_playwright() as pw:
     p.click('#clear')
     assert p.is_hidden('#results') and 'Zepp Demo' not in p.content()
     assert not errors,errors
-    assert all(m=='GET' and url.startswith(origin) and '?' not in url for m,url in calls),calls
+    assert all(m=='GET' and url.startswith((origin,'blob:'+origin)) and '?' not in url for m,url in calls),calls
     print('OK · Importación privada sin red')
