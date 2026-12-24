@@ -21,7 +21,7 @@ En Sueño se compara la hora de inicio de días seguidos durante 14 días. En Sa
 
 ## Pruebas
 
-Con Node.js 22 o 24 ejecuta `node --test`. Con Python ejecuta `py -m unittest discover -s tests`. Para la prueba opcional de navegador instala Playwright para Python en un entorno virtual con `py -m pip install playwright==1.55.0`, deja Chrome en la ruta de ejecutables y el servidor local activo y ejecuta `py tests/browser.py` y `py tests/reader.py`. Verifica también `py tests/private.py`. La integración continua usa un navegador de Linux. Los pasos de compilación con el SDK del simulador de iOS se encuentran en [.github/workflows/tests.yml](.github/workflows/tests.yml).
+Con Node.js 22 o 24 ejecuta `node --test`. Con Python ejecuta `py -m unittest discover -s tests`. Para la prueba opcional de navegador instala Playwright para Python en un entorno virtual con `py -m pip install playwright==1.55.0`, deja Chrome en la ruta de ejecutables y el servidor local activo y ejecuta `py tests/browser.py` y `py tests/reader.py`. Verifica también `py tests/private.py`. La integración continua prueba Chromium y la vista privada con WebKit emulando el iPhone 11 en Linux. Los pasos de compilación con el SDK del simulador de iOS se encuentran en [.github/workflows/tests.yml](.github/workflows/tests.yml).
 
 ## Documentación
 

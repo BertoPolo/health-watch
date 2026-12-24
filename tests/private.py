@@ -1,4 +1,5 @@
 import io
+import os
 import shutil
 import zipfile
 from playwright.sync_api import sync_playwright
@@ -15,8 +16,12 @@ def xml():
     return ('<HealthData>'+''.join(items)+'</HealthData>').encode()
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'))
-    c=browser.new_context(viewport={'width':414,'height':896})
+    if os.getenv('PULSO_WEBKIT')=='1':
+        browser=pw.webkit.launch()
+        c=browser.new_context(**pw.devices['iPhone 11'])
+    else:
+        browser=pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'))
+        c=browser.new_context(viewport={'width':414,'height':896})
     p=c.new_page()
     errors=[]
     calls=[]
@@ -25,6 +30,9 @@ with sync_playwright() as pw:
     p.set_default_timeout(10000)
     p.goto('http://127.0.0.1:4182/real/')
     p.evaluate('navigator.serviceWorker.ready.then(() => true)')
+    p.reload()
+    p.wait_for_selector('#file',state='attached')
+    assert p.evaluate('Boolean(navigator.serviceWorker.controller)')
     f=io.BytesIO()
     with zipfile.ZipFile(f,'w',zipfile.ZIP_DEFLATED) as z:
         z.writestr('apple_health_export/export.xml',xml())
