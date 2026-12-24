@@ -38,6 +38,8 @@ with sync_playwright() as pw:
     p.wait_for_selector('#results')
     assert '7 h 0 min' in p.inner_text('#overview')
     assert 'Sin dato' in p.inner_text('#overview')
+    p.select_option('#question','activity')
+    assert 'no aporta pasos' in p.inner_text('#answer')
     assert 'Zepp' not in p.inner_text('#diagnostic')
     assert 'Zepp' not in p.evaluate('JSON.stringify(localStorage)')
     for i in range(10):

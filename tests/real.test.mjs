@@ -112,3 +112,16 @@ test('conexión BLE simulada, pulso, pérdida de contacto y desconexión',async 
   assert.equal(device.gatt.connected,false);
   assert.match(buttons.bleStatus.textContent,/perdió/);
 });
+
+import {activityPairs,explain} from '../real/report.mjs';
+test('actividad del día anterior sin crear pares de datos ausentes',()=>{
+ const spans=Array.from({length:14},(_,i)=>({date:'2026-03-'+(11+i),start:'2026-03-'+(11+i)+'T03:00Z',sleepMinutes:360+i}));
+ const series=spans.map((e,i)=>({date:'2026-03-'+(10+i),value:5000+i}));
+ const r={spans,stats:[{type:'StepCount',series}]};
+ assert.equal(activityPairs(r).more,370);
+ assert.match(explain(r,'activity'),/causalidad/);
+ series.shift();
+ assert.equal(activityPairs(r).more,null);
+ assert.match(explain(r,'pulse'),/Falta/);
+ assert.match(explain({...r,stale:true},'sleep'),/Falta/);
+});

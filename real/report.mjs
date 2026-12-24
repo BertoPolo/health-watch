@@ -127,3 +127,52 @@ export function diagnostics(data,stats){
     'Bloques de sueño '+bucket(data.spans.length),'Vigilia interna explícita '+bucket(data.spans.filter(s=>s.wasoMinutes!==null).length),
     'Solapamientos '+bucket(data.skipped),'Descartes generales '+bucket(stats.invalid+stats.conflicts)].join('\n');
 }
+
+function dateBefore(date){
+  return new Date(Date.parse(date)-86400000).toISOString().slice(0,10);
+}
+
+// Pasos del día civil previo al inicio. Sin cruces de fuentes ni imputación.
+export function activityPairs(data){
+  const steps=data.stats.find(m=>m.type==='StepCount');
+  if(!steps)return null;
+  const counts=groups(data.spans,e=>e.date);
+  const starts=groups(data.spans,e=>e.start.slice(0,10));
+  const map=new Map(steps.series.map(s=>[s.date,s.value]));
+  const pairs=[];
+  for(const [date,spans] of starts){
+    const e=spans[0],value=map.get(dateBefore(date));
+    if(spans.length!==1||counts.get(e.date).length!==1||value===undefined)continue;
+    pairs.push({date,steps:value,sleep:e.sleepMinutes,start:clock(e.start)});
+  }
+  const eligible=pairs.filter(p=>shift(p.start,pairs.at(-1).start)<=120);
+  const middle=typical(eligible.map(p=>p.steps));
+  const low=eligible.filter(p=>p.steps<middle),high=eligible.filter(p=>p.steps>middle);
+  const enough=eligible.length>=14 && Math.min(low.length,high.length)>=5;
+  return {count:eligible.length,middle,low:low.length,high:high.length,
+    less:enough?median(low.map(p=>p.sleep)):null,more:enough?median(high.map(p=>p.sleep)):null};
+}
+
+export function explain(data,question){
+  const latest=data.spans.at(-1);
+  if(question==='quality')return 'Hay '+data.sleepCount+' intervalos de sueño y '+data.spans.length+' bloques. '+
+    (data.skipped?'Se han descartado bloques superpuestos. ':'')+
+    (data.stale?'No hay un bloque válido de las últimas 24 horas. ':'')+
+    'La exportación no confirma el tiempo de uso del reloj. Para revisar una diferencia, compara el mismo día y origen en Zepp y Salud.';
+  if(question==='activity'){
+    const a=activityPairs(data);
+    if(!a)return 'Este origen no aporta pasos. No se combinan con los del teléfono.';
+    if(a.less===null)return 'Hay '+a.count+' pares de días con pasos y descanso de horario similar. Se necesitan 14, con al menos cinco a cada lado de la mediana de pasos.';
+    return 'Sueño registrado tras días con menos de '+a.middle+' pasos · '+Math.round(a.less)+' min ('+a.low+' días). Con más pasos · '+Math.round(a.more)+' min ('+a.high+' días). Se excluyen empates. Se compara el día civil previo al inicio, que puede cortar un turno nocturno. No prueba causalidad ni cobertura completa.';
+  }
+  if(question==='pulse'){
+    const metric=data.stats.find(m=>m.type==='RestingHeartRate');
+    if(!metric)return 'Falta pulso en reposo. El pulso de todo el día incluye actividad y no sustituye al de reposo.';
+    const [current,previous]=windows(metric.series,data.anchor,7);
+    if(current.value===null||previous.value===null)return 'Pulso en reposo disponible en '+current.days+' y '+previous.days+' días de cada semana. Se requieren cuatro por semana.';
+    return 'Hasta '+data.anchor+', mediana de pulso en reposo de '+current.value+' lpm ('+current.days+' días), frente a '+previous.value+' lpm ('+previous.days+' días anteriores). Esta diferencia no permite determinar la recuperación.';
+  }
+  if(!latest||data.stale)return 'Falta un descanso reciente. Revisa la sincronización de Zepp antes de extraer otro archivo.';
+  if(latest.wasoMinutes===null)return 'No hay vigilia explícita dentro del último bloque. No se puede concluir que durmieras sin interrupciones.';
+  return 'En el último bloque se registraron '+latest.awakenings+' interrupciones y '+Math.round(latest.wasoMinutes)+' min de vigilia interna. Los huecos se mantienen separados. Contrasta este dato con cómo recuerdas el descanso.';
+}

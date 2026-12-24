@@ -1,5 +1,5 @@
 import {connectPanel} from './ble.mjs';
-import {diagnostics,experiment,windows} from './report.mjs';
+import {diagnostics,experiment,windows,explain} from './report.mjs';
 const $=id=>document.getElementById(id);
 const set=(id,text)=>{$(id).textContent=text;};
 const node=(tag,text='',cls='')=>{
@@ -19,7 +19,7 @@ const marks=new Map();
 function reset(){
   worker?.terminate();worker=data=stats=null;
   marks.clear();limit=10;
-  for(const id of ['source','metrics','overview','sleep','diagnostic','impact','counts','fresh','reason','title','anchor','timing','copied']) set(id,'');
+  for(const id of ['answer','source','metrics','overview','sleep','diagnostic','impact','counts','fresh','reason','title','anchor','timing','copied']) set(id,'');
   for(const id of ['selector','results','clear','progress'])$(id).hidden=true;
   $('file').value='';
   set('status','Sin archivo seleccionado.');
@@ -79,8 +79,10 @@ function render(){
   set('timing',data.timing===null?'Faltan cinco pares de días consecutivos con un solo bloque para comparar horarios.':
     'Cambio mediano de la hora de inicio · '+fmt(data.timing)+' min entre '+data.pairs+' pares de días consecutivos con un solo bloque.');
   set('diagnostic',diagnostics(data,stats));
-  metrics();sleep();impact();
+  metrics();sleep();impact();ask();
 }
+function ask(){if(data)set('answer',explain(data,$('question').value));}
+$('question').onchange=ask;
 function metrics(){
   if(!data)return;
   const width=Number($('period').value);

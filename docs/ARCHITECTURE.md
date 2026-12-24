@@ -30,3 +30,7 @@ Los minutos del intervalo son sueño más vigilia interna. Las métricas se vinc
 ## Límites deliberados
 
 Los filtros son experimentales. El mínimo de 240 minutos de registro, 120 de sueño y 80 % de cobertura puede excluir una noche corta auténtica. No aplicar estos criterios como límites médicos. No se diagnostica estrés psicológico ni recuperación y no se generan avisos clínicos. El motor aún no identifica automáticamente turnos variables, siestas, viajes o descansos fragmentados en varios episodios.
+
+## 0.6 · Sesión privada
+
+La ruta real/ y el simulador tienen interfaces y estados separados. archive.mjs lee el contenedor. health.mjs normaliza, separa orígenes y filtra conflictos. import-worker.mjs conserva las muestras en memoria hasta liberar la sesión. report.mjs genera comparaciones y explicaciones sin usar los datos ficticios. ble.mjs e ios/Pulse.swift procesan pulso estándar. watch/page/read.js es independiente de las otras vías. El perfil de calidad de los archivos importados permite descripciones, nunca veredictos de uso ni alertas. Ver [límites](REAL-DATA.md).
