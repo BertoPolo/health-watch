@@ -45,3 +45,4 @@
 .timeline .awake{background:#e58634;height:100%}
 .timeline .rem{background:#7093ae;height:78%}
 .timeline .deep{background:#1b544c;height:36%}
+.private-link{display:block;background:#174b40;color:white;border-radius:12px;text-align:center;padding:14px 10px;font-size:15px;font-weight:650;text-decoration:none;margin:12px 0}

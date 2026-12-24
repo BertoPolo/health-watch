@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#0f1d25"><meta name="description" content="Pulso: simulador experimental de análisis de salud con control de calidad de datos para Amazfit.">
 <title>Pulso · Laboratorio de salud</title><link rel="icon" type="image/svg+xml" href="./assets/favicon.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css"></head>
 <body><div class="page">
-<header class="site-header"><a class="brand" href="./" aria-label="Pulso inicio"><span class="brand-icon">◉</span><span>Pulso<small>HEALTH LAB / LABORATORIO DE SALUD</small></span></a><span class="top-chip"><i></i> Simulador · sin reloj conectado</span></header>
+<header class="site-header"><a class="brand" href="./" aria-label="Pulso inicio"><span class="brand-icon">◉</span><span>Pulso<small>HEALTH LAB / LABORATORIO DE SALUD</small></span></a><span class="top-chip"><i></i> Simulador · sin reloj conectado</span></header><a class="private-link" href="/real/">Mis datos · Importar historial o probar Bluetooth →</a>
 <main><div class="heading"><div><span class="overline">HEALTH WATCH · LABORATORIO</span><h1>Un análisis que <em>comprueba los datos.</em></h1><p>Prueba cómo debería comportarse una alternativa a Zepp antes de conectarla al Amazfit.</p></div></div>
 <div class="workspace">
 <aside class="lab-panel" aria-label="Controles del simulador"><div class="lab-label"><span>01 / CONTROLES</span><span class="dot-orange">●</span></div><h2>Simular una situación</h2><p>Elige un caso. Los resultados se recalculan con los mismos criterios de calidad.</p><label class="field-label" for="scenario">Escenario de prueba</label><select id="scenario"></select><div id="scenario-description" class="scenario-info"></div><div class="rule"></div>
@@ -49,7 +49,7 @@
 <button id="copy" class="primary-btn">Copiar resumen ficticio</button><p id="copied" role="status"></p>
 </section>
 <section class="phone-view" id="view-journal"><h3>Diario de sueño</h3><p class="chart-note">Tu percepción complementa los sensores; las notas quedan sin cifrar en este navegador. Usa ejemplos ficticios. Máximo de 20 notas de prueba.</p><form id="journal-form"><label for="journal-note">¿Qué ocurrió anoche?</label><textarea id="journal-note" rows="4" maxlength="500" placeholder="Despertares recordados, café, estrés, sensaciones…"></textarea><button class="primary-btn" type="submit">Guardar nota local</button></form><p id="journal-status" role="status"></p><div id="journal-entries"></div></section>
-</div><div class="phone-footer">Pulso <span>·</span> Laboratorio de análisis <span>·</span> v0.5</div></div>
+</div><div class="phone-footer">Pulso <span>·</span> Laboratorio de análisis <span>·</span> v0.6</div></div>
 </section>
 <aside class="audit-panel"><div class="lab-label">03 / DIAGNÓSTICO</div><h2>Por qué se muestra ese resultado</h2><div id="audit" class="audit-items" aria-live="polite"></div><div class="rule"></div><div class="info-plain"><strong>Próximo objetivo</strong><p>Conectar el reloj directamente mediante Bluetooth desde una aplicación nativa para iOS. Aún no implementado.</p><a href="https://github.com/BertoPolo/health-watch">Código en GitHub ↗</a></div></aside>
 </div></main><footer class="site-footer">Proyecto experimental sin diagnósticos médicos. <span>No es Zepp ni está afiliado a Amazfit.</span></footer></div><script type="module" src="./src/app.mjs"></script></body></html>

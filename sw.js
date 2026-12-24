@@ -1,6 +1,6 @@
 // Solo archivos públicos estáticos. No interceptar API, consultas o exportaciones.
-const version='pulso-shell-05b';
-const files=['./','./styles.css','./manifest.webmanifest','./assets/favicon.svg',
+const version='pulso-shell-06';
+const files=['./real/','./real/private.css','./real/app.mjs','./real/ble.mjs','./real/health.mjs','./real/archive.mjs','./real/report.mjs','./real/import-worker.mjs','./','./styles.css','./manifest.webmanifest','./assets/favicon.svg',
   './lib/context.mjs','./lib/ocr.mjs','./src/reader.mjs','./src/app.mjs','./lib/analysis.mjs','./lib/sleep.mjs','./lib/ai-contract.mjs','./lib/scenarios.mjs','./lib/daily.mjs'];
 const urls=files.map(file=>new URL(file,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil(caches.open(version).then(cache=>cache.addAll(urls))));

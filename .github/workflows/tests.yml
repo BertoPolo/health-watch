@@ -32,6 +32,7 @@ jobs:
           node tools/build.mjs
           python -m http.server 4182 --directory dist --bind 127.0.0.1 &
           python tests/browser.py
+          python tests/private.py
           CHECK_OCR_PHOTOS=1 python tests/reader.py
   ios:
     runs-on: macos-15
@@ -49,3 +50,17 @@ jobs:
             -target arm64-apple-ios16.0-simulator -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
             ios/Pulso.swift -o "$RUNNER_TEMP/Pulso.app/Pulso"
           file "$RUNNER_TEMP/Pulso.app/Pulso"
+  zepp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compilar sonda de reloj sin cuenta ni publicación
+        working-directory: watch
+        run: |
+          npm install --prefix "$RUNNER_TEMP/zeus" --ignore-scripts --no-audit --no-fund @zeppos/zeus-cli@1.10.3
+          "$RUNNER_TEMP/zeus/node_modules/.bin/zpm" build -p "$PWD"
+          find dist -type f
+          test -n "$(find dist -type f -size +0c -name '*.zab' -print -quit)"
