@@ -1,0 +1,13 @@
+{
+  "configVersion":"v3",
+  "app":{"appId":97843561,"appName":"Pulso Local","appType":"app","version":{"code":1,"name":"0.1.0"},"icon":"icon.png","vender":"Pulso","description":"Lectura local de sensores"},
+  "permissions":["data:user.hd.sleep","data:user.hd.heart_rate","data:user.hd.step","data:user.hd.spo2","data:user.hd.stress"],
+  "runtime":{"apiVersion":{"compatible":"3.0","target":"3.0","minVersion":"3.0"}},
+  "debug":false,
+  "targets":{"round":{"module":{"page":{"pages":["page/home"]}},"platforms":[
+    {"deviceSource":8913153},{"deviceSource":8913155},{"deviceSource":8913159},
+    {"deviceSource":10092801},{"deviceSource":10092803},{"deviceSource":10092807}
+  ],"designWidth":466}},
+  "i18n":{"es-ES":{"appName":"Pulso Local"},"en-US":{"appName":"Pulso Local"}},
+  "defaultLanguage":"en-US"
+}

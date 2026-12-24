@@ -10,5 +10,5 @@
 <key>MinimumOSVersion</key><string>16.0</string>
 <key>UIDeviceFamily</key><array><integer>1</integer></array>
 <key>UILaunchScreen</key><dict/>
-<key>NSBluetoothAlwaysUsageDescription</key><string>Busca dispositivos cercanos y, si lo confirmas, lee el modelo y la batería de tu reloj.</string>
+<key>NSBluetoothAlwaysUsageDescription</key><string>Busca dispositivos cercanos y, si lo confirmas, lee el modelo, la batería y el pulso de tu reloj.</string>
 </dict></plist>

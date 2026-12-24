@@ -1,6 +1,6 @@
 import {mkdir,cp,copyFile,readFile,writeFile} from 'node:fs/promises';
 await mkdir('dist/ocr',{recursive:true});
-for(const file of ['index.html','styles.css','manifest.webmanifest','sw.js','lib','src','assets']){
+for(const file of ['index.html','styles.css','manifest.webmanifest','sw.js','lib','src','assets','real']){
   await cp(file,'dist/'+file,{recursive:true});
 }
 for(const path of ['tesseract.js/dist/tesseract.min.js','tesseract.js/dist/worker.min.js',

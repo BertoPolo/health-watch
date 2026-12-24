@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Pulso · Mis datos</title>
+<link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/real/private.css"></head>
+<body>
+<header><a href="/">◉ Pulso</a><a href="/">Volver al simulador</a></header>
+<main>
+<div class="intro"><small>LECTURA LOCAL · SIN CUENTA</small>
+<h1>Mis datos</h1>
+<p>El archivo permanece en tu dispositivo. Esta sesión es independiente del simulador. Si sales o recargas, tendrás que volver a abrir el archivo.</p></div>
+<section class="import">
+<h2>Historial del iPhone</h2>
+<ol><li>Sincroniza el reloj con Zepp y comprueba que Salud muestra registros de Zepp.</li>
+<li>En Salud toca tu foto de perfil y elige «Exportar todos los datos de salud». Guarda el ZIP en Archivos → En mi iPhone.</li>
+<li>Ábrelo aquí. También sirve el XML principal descomprimido.</li></ol>
+<p>Se leen hasta 91 días recientes de las categorías compatibles. El ZIP original puede incluir información clínica privada. No lo envíes por chat.</p>
+<label class="button" for="file">Abrir ZIP o XML de Salud<input type="file" id="file" accept=".zip,.xml,application/zip,application/xml,text/xml"></label>
+<button id="clear" hidden>Vaciar sesión</button>
+<p id="status" role="status">Sin archivo seleccionado.</p>
+<progress id="progress" max="100" hidden></progress>
+<div id="selector" hidden><label for="source">Origen de las mediciones</label><select id="source"></select>
+<p id="counts"></p></div>
+</section>
+<div id="results" hidden>
+<section class="lead">
+<small>INFORME DEL ARCHIVO · SIN ALERTAS</small>
+<h2 id="title"></h2><p id="fresh"></p>
+<div id="overview"></div>
+<p id="reason"></p>
+</section>
+<section><h2>Preguntar al informe</h2>
+<label for="question">Respuestas locales basadas en este origen</label>
+<select id="question"><option value="quality">¿Qué datos son fiables?</option><option value="sleep">¿Cuánto estuve despierto?</option><option value="pulse">¿Ha cambiado mi pulso en reposo?</option><option value="activity">¿Duermo más tras caminar más?</option></select>
+<p id="answer" role="status"></p></section>
+<section>
+<h2>Tu evolución</h2>
+<label for="period">Dos periodos consecutivos</label>
+<select id="period"><option value="7">7 días frente a los 7 anteriores</option><option value="30">30 días frente a los 30 anteriores</option></select>
+<p id="anchor"></p>
+<div id="metrics"></div>
+<p>Para cada periodo se muestra la mediana de días con datos, solo si cubren al menos la mitad del periodo. En actividad se suman los registros diarios sin solapamientos. Un día parcial puede reducir el total.</p>
+</section>
+<section><h2>Descansos registrados</h2><p id="timing"></p>
+<p>Un hueco separa dos bloques. No se cuenta como despertar. Si faltan tramos explícitos de vigilia, el WASO queda sin calcular.</p>
+<div id="sleep"></div><button id="more" hidden>Mostrar más bloques</button></section>
+<section id="habits"><h2>¿Influye mi turno?</h2>
+<p>Marca si habías trabajado antes de cada descanso. Solo se comparan días con un bloque y un horario de inicio a un máximo de dos horas del último marcado. Las marcas se pierden al cambiar de origen o salir.</p>
+<div id="impact" role="status"></div>
+</section>
+<section><h2>Comprobar compatibilidad</h2><p>Si necesitas ayuda, puedes copiar este diagnóstico técnico. Incluye categorías y rangos de cantidad de registros. Omite valores, fechas, nombres e identificadores. Revísalo antes de compartirlo.</p>
+<pre id="diagnostic"></pre><button id="copyReport">Copiar diagnóstico</button><p id="copied" role="status"></p></section>
+</div>
+<section><small>AMAZFIT ACTIVE 2 ROUND · A2433</small>
+<h2>Prueba Bluetooth directa</h2>
+<p>En Windows, abre esta página en Chrome o Edge. Selecciona solo tu reloj. Intentará leer el modelo, la batería y el pulso en directo por servicios estándar durante 60 segundos.</p>
+<p>Puede interrumpir Zepp temporalmente. Cancela si pide emparejar. No recupera históricos ni modifica ajustes del reloj.</p>
+<button id="connect">Buscar mi reloj</button><button id="disconnect" disabled>Desconectar</button>
+<p id="bleStatus" role="status">Sin conexión.</p>
+</section>
+<footer>El reloj estima el sueño. Estas comparaciones describen los registros disponibles y no permiten determinar por sí solas la calidad del descanso.</footer>
+</main><script type="module" src="/real/app.mjs"></script></body></html>

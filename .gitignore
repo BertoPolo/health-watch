@@ -16,3 +16,11 @@ __pycache__/
 *.cer
 *.mobileconfig
 dist/
+watch/.zeus/
+*.zab
+*.zpk
+*.gpx
+*.fit
+*.zip
+export*.xml
+apple_health_export/
